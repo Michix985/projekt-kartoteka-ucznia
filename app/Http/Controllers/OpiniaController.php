@@ -23,7 +23,18 @@ class OpiniaController extends Controller
     {
         Gate::authorize('zarzadzajDanymi', $uczen);
 
-        $uczen->opinie()->create($request->validate($this->reguly()));
+        $dane = $request->validate($this->reguly());
+
+        // zaznaczone formułki (w stałej kolejności) + tekst wpisany ręcznie
+        $formulki = collect(Opinia::FORMULKI)
+            ->only($request->input('formulki', []))
+            ->implode('');
+
+        $uczen->opinie()->create([
+            'numer_opinii' => $dane['numer_opinii'],
+            'opinia_w_sprawie' => $formulki . trim($dane['opinia_w_sprawie'] ?? ''),
+            'data_wydania' => $dane['data_wydania'],
+        ]);
 
         return redirect()->route('uczniowie.show', $uczen)->with('status', 'Dodano opinię.');
     }
@@ -63,7 +74,10 @@ class OpiniaController extends Controller
                 'required', 'string', 'max:50',
                 Rule::unique('opinie', 'numer_opinii')->ignore($opinia?->id),
             ],
-            'opinia_w_sprawie' => ['required', 'string', 'max:2000'],
+            // tekst jest wymagany, chyba że zaznaczono choć jedną formułkę (tylko przy dodawaniu)
+            'opinia_w_sprawie' => ['required_without:formulki', 'nullable', 'string', 'max:2000'],
+            'formulki' => ['nullable', 'array'],
+            'formulki.*' => [Rule::in(array_keys(Opinia::FORMULKI))],
             'data_wydania' => ['required', 'date', 'before_or_equal:today'],
         ];
     }
