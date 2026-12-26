@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\KlasaController;
 use App\Http\Controllers\OcenaController;
 use App\Http\Controllers\OpiniaController;
 use App\Http\Controllers\ProfileController;
@@ -7,16 +8,20 @@ use App\Http\Controllers\UczenController;
 use App\Http\Controllers\UwagaController;
 use Illuminate\Support\Facades\Route;
 
-// Strona główna: niezalogowany trafi na logowanie (middleware auth), zalogowany na listę uczniów
-Route::redirect('/', '/uczniowie');
+// Strona główna: niezalogowany trafi na logowanie (middleware auth), zalogowany na listę klas
+Route::redirect('/', '/klasy');
 
 Route::middleware('auth')->group(function () {
-    // Breeze po zalogowaniu przekierowuje na 'dashboard' – kierujemy na listę uczniów
-    Route::get('/dashboard', fn () => redirect()->route('uczniowie.index'))->name('dashboard');
+    // Breeze po zalogowaniu przekierowuje na 'dashboard' – kierujemy na listę klas
+    Route::get('/dashboard', fn () => redirect()->route('klasy.index'))->name('dashboard');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Klasy: widok główny i lista uczniów jednej klasy
+    Route::get('/klasy', [KlasaController::class, 'index'])->name('klasy.index');
+    Route::get('/klasy/{klasa}', [KlasaController::class, 'show'])->name('klasy.show');
 
     // Uczniowie: lista, karta, dodawanie/edycja/usuwanie (te trzy tylko sekretariat – patrz UczenPolicy)
     Route::resource('uczniowie', UczenController::class)->parameters(['uczniowie' => 'uczen']);

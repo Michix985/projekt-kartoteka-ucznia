@@ -7,7 +7,10 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <x-komunikat />
 
-            <a href="{{ route('uczniowie.index') }}" class="text-sm text-gray-600 underline">‹ Lista uczniów</a>
+            <div class="flex gap-4">
+                <a href="{{ route('klasy.show', $uczen->klasa) }}" class="text-sm text-gray-600 underline">‹ Klasa {{ $uczen->klasa->nazwa }}</a>
+                <a href="{{ route('uczniowie.index') }}" class="text-sm text-gray-600 underline">‹ Lista uczniów</a>
+            </div>
 
             @php($mozeZmieniac = auth()->user()->can('zarzadzajDanymi', $uczen))
 
